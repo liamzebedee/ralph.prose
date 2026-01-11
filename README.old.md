@@ -18,7 +18,7 @@ Phase 3: Building Mode          →  implement → test → commit → loop
 | `plan.prose` | Gap analysis → task list | No plan, or plan is stale |
 | `build.prose` | Pick task → implement → commit | Plan exists, ready to build |
 | `plan-slc.prose` | SLC release planning | Want coherent product releases |
-| `ralph.prose` | Full workflow combined | Reference/one-shot execution |
+| `ralph-prose` | Full workflow combined | Reference/one-shot execution |
 
 ## Usage
 

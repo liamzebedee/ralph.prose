@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# Get the directory where this script lives
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 MODE="${1:-build}"
 MAX_ITERATIONS="${2:-0}"
 ITERATION=0
@@ -24,7 +27,7 @@ case "$MODE" in
   requirements)
     # Requirements is interactive, run once
     echo "━━━ REQUIREMENTS MODE ━━━"
-    cat requirements.prose | claude -p --dangerously-skip-permissions
+    cat "$SCRIPT_DIR/requirements.prose" | claude -p --dangerously-skip-permissions
     exit 0
     ;;
   *)
@@ -46,9 +49,11 @@ while true; do
 
   # Run prose file through Claude
   # The prose VM executes the program structure
-  cat "$PROSE_FILE" | claude -p \
+  cat "$SCRIPT_DIR/$PROSE_FILE" | claude -p \
     --dangerously-skip-permissions \
-    --model opus
+    --output-format=stream-json \
+    --verbose \
+    --model opus > "$SCRIPT_DIR/loop.log" 2>&1
 
   # Push after each iteration
   CURRENT_BRANCH=$(git branch --show-current)
