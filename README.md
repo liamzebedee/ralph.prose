@@ -7,17 +7,35 @@ I'm trying to build a neural network font renderer that can RL fonts into differ
 
 WIP
 
-## Usage.
+## Setup.
+
+Requirements:
+
+ * Claude Code
+ * OpenProse plugin.
 
 ```sh
 # Enter your project.
+# cd ...
+
+# Clone scripts.
 git clone https://github.com/liamzebedee/ralph.prose
 
-# Run Claude.
+# Install OpenProse.
 claude --dangerously...
 
-# Begin using ralph.prose.
-#
+/plugin marketplace add git@github.com:openprose/prose.git
+/plugin install open-prose@prose
+
+# Reboot Claude.
+/prose-boot
+```
+
+## Usage.
+
+```sh
+# Run Claude.
+claude --dangerously...
 
 # For new projects, run requirements.prose, which generates specs/*.md
 /open-prose:prose-run ralph.prose/requirements.prose
