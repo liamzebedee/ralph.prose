@@ -13,21 +13,17 @@ ITERATION=0
 
 case "$MODE" in
   plan)
-    PROSE_FILE="plan.prose"
+    PROSE_FILE="src/plan.prose"
     echo "━━━ PLANNING MODE ━━━"
     ;;
-  slc)
-    PROSE_FILE="plan-slc.prose"
-    echo "━━━ SLC PLANNING MODE ━━━"
-    ;;
   build)
-    PROSE_FILE="build.prose"
+    PROSE_FILE="src/build.prose"
     echo "━━━ BUILDING MODE ━━━"
     ;;
   requirements)
     # Requirements is interactive, run once
     echo "━━━ REQUIREMENTS MODE ━━━"
-    cat "$SCRIPT_DIR/requirements.prose" | claude -p --dangerously-skip-permissions
+    cat "$SCRIPT_DIR/src/requirements.prose" | claude -p --dangerously-skip-permissions
     exit 0
     ;;
   *)

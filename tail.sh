@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tail and format Claude stream-json output
-# Usage: ./tail-claude.sh [logfile]
-#   or pipe: ./loop.sh build 2>&1 | ./tail-claude.sh
+# Usage: ./tail-claude.sh
+#   or pipe: ./loop.sh build
 
 set -euo pipefail
 
@@ -42,8 +42,15 @@ format_line() {
       # Check for tool use
       local tool_name=$(echo "$line" | jq -r '.message.content[]? | select(.type == "tool_use") | .name // empty' 2>/dev/null)
       if [[ -n "$tool_name" ]]; then
-        local tool_input=$(echo "$line" | jq -r '.message.content[]? | select(.type == "tool_use") | .input | to_entries | map("\(.key): \(.value | if type == "string" then (if (. | length) > 80 then .[0:80] + "..." else . end) else . end)") | join(", ")' 2>/dev/null)
-        echo -e "${CYAN}▶ ${tool_name}${RESET} ${GRAY}${tool_input}${RESET}"
+        if [[ "$tool_name" == "TodoWrite" ]]; then
+          # Format TodoWrite specially with status icons
+          echo -e "${CYAN}▶ TodoWrite${RESET}"
+          echo "$line" | jq -r --arg g "$GREEN" --arg y "$YELLOW" --arg gr "$GRAY" --arg r "$RESET" \
+            '.message.content[]? | select(.type == "tool_use") | .input.todos[]? | "  \(if .status == "completed" then $g + "✓" elif .status == "in_progress" then $y + "→" else $gr + "○" end) \(.content)\($r)"' 2>/dev/null | while IFS= read -r todo; do echo -e "$todo"; done
+        else
+          local tool_input=$(echo "$line" | jq -r '.message.content[]? | select(.type == "tool_use") | .input | to_entries | map("\(.key): \(.value | if type == "string" then (if (. | length) > 80 then .[0:80] + "..." else . end) else . end)") | join(", ")' 2>/dev/null)
+          echo -e "${CYAN}▶ ${tool_name}${RESET} ${GRAY}${tool_input}${RESET}"
+        fi
       fi
       ;;
 
@@ -74,13 +81,10 @@ format_line() {
   esac
 }
 
-# Main: read from file or stdin
-if [[ $# -gt 0 && -f "$1" ]]; then
-  tail -f "$1" | while IFS= read -r line; do
-    format_line "$line"
-  done
-else
-  while IFS= read -r line; do
-    format_line "$line"
-  done
-fi
+# Get the directory where this script lives
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Main.
+tail -f "$SCRIPT_DIR/loop.log" | while IFS= read -r line; do
+  format_line "$line"
+done

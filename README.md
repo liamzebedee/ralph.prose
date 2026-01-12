@@ -13,14 +13,13 @@ Requirements:
 
 ```sh
 # Enter your project.
-cd ...
+# cd ...
 
 # Clone scripts.
 git clone https://github.com/liamzebedee/ralph-prose
 
-# Install OpenProse.
-claude --dangerously...
-
+# Run Claude + Install OpenProse
+claude --dangerously-skip-permissions
 /plugin marketplace add git@github.com:openprose/prose.git
 /plugin install open-prose@prose
 
@@ -32,14 +31,15 @@ claude --dangerously...
 
 ```sh
 # Run Claude.
-claude --dangerously...
+claude --dangerously-skip-permissions
+
+# NEW PROJECTS BEGIN HERE
 
 # 1. Define requirements (interactive)
-# NEW PROJECTS BEGIN HERE
-/open-prose:prose-run ralph-prose/requirements.prose
+/open-prose:prose-run ralph-prose/src/requirements.prose
 
 # 2. Generate plan
-/open-prose:prose-run ralph-prose/plan.prose
+/open-prose:prose-run ralph-prose/src/plan.prose
 
 # Exit Claude.
 
@@ -48,5 +48,5 @@ claude --dangerously...
 ./ralph-prose/loop.sh build
 
 # View the Claude conversation logs in realtime.
-./ralph-prose/tail-claude.sh ralph-prose/loop.log
+./ralph-prose/tail.sh
 ```
